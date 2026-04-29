@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شكون نا</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #0f0f0f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Trebuchet MS', sans-serif;
+    padding: 20px;
+  }
+
+  .screen { display: none; width: 100%; max-width: 420px; }
+  .screen.active { display: block; }
+
+  .card {
+    background: #1a1a1a;
+    border-radius: 24px;
+    padding: 40px 32px;
+    border: 1px solid #2a2a2a;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+
+  .logo { font-size: 52px; text-align: center; margin-bottom: 8px; }
+  h1.title {
+    text-align: center;
+    color: #fff;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+  }
+  .subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 28px; }
+
+  .input-row { display: flex; gap: 10px; margin-bottom: 8px; }
+  input[type="text"], input[type="password"] {
+    flex: 1;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    font-family: inherit;
+  }
+  input::placeholder { color: #555; }
+
+  .add-btn {
+    background: #FFD93D;
+    border: none;
+    border-radius: 14px;
+    width: 64px;
+    font-size: 32px;
+    font-weight: bold;
+    color: #111;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .error-msg { color: #FF6B6B; font-size: 13px; margin-bottom: 12px; text-align: center; min-height: 18px; }
+
+  .player-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; min-height: 40px; }
+  .player-chip {
+    display: flex; align-items: center; gap: 6px;
+    border-radius: 20px; padding: 6px 10px 6px 14px;
+    font-size: 14px; font-weight: 700; color: #111;
+  }
+  .remove-btn {
+    background: rgba(0,0,0,0.2); border: none; border-radius: 50%;
+    width: 20px; height: 20px; cursor: pointer; color: #111;
+    font-weight: bold; font-size: 14px; line-height: 1; padding: 0;
+  }
+
+  .start-btn {
+    width: 100%; padding: 16px; background: #FFD93D; border: none;
+    border-radius: 14px; font-size: 16px; font-weight: 900;
+    letter-spacing: 2px; color: #111; cursor: pointer; margin-top: 8px;
+    font-family: inherit;
+  }
+  .start-btn:disabled { opacity: 0.35; cursor: default; }
+  .hint-text { text-align: center; color: #555; font-size: 13px; margin-top: 12px; }
+
+  /* Host screen */
+  .host-badge {
+    background: #FFD93D; color: #111; font-weight: 900;
+    font-size: 13px; letter-spacing: 3px; padding: 6px 16px;
+    border-radius: 20px; display: inline-block; margin-bottom: 16px;
+  }
+  .host-name { color: #fff; font-size: 32px; font-weight: 900; margin-bottom: 6px; }
+  .host-sub { color: #666; font-size: 14px; margin-bottom: 28px; }
+
+  .section { margin-bottom: 24px; }
+  .section label { color: #888; font-size: 12px; letter-spacing: 2px; display: block; margin-bottom: 10px; }
+
+  .points-row { display: flex; gap: 10px; }
+  .point-btn {
+    flex: 1; padding: 12px; background: #111; border: 2px solid #333;
+    border-radius: 12px; color: #888; font-size: 18px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .point-btn.active { border-color: #FFD93D; color: #FFD93D; background: #1f1c00; }
+
+  .word-row { display: flex; gap: 10px; }
+  .word-input {
+    flex: 1; background: #111; border: 1px solid #333; border-radius: 12px;
+    padding: 14px 16px; color: #fff; font-size: 16px; outline: none;
+    letter-spacing: 2px; font-family: inherit;
+  }
+  .eye-btn {
+    background: #111; border: 1px solid #333; border-radius: 12px;
+    font-size: 20px; cursor: pointer; padding: 0 14px;
+  }
+
+  /* Game screen */
+  .scoreboard { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .score-chip {
+    display: flex; gap: 6px; align-items: center; border-radius: 12px;
+    padding: 5px 10px; font-size: 13px; font-weight: 700; color: #111;
+  }
+  .score-name { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .score-val { background: rgba(0,0,0,0.15); border-radius: 8px; padding: 1px 6px; }
+
+  .round-badge { color: #555; font-size: 12px; letter-spacing: 3px; margin-bottom: 12px; text-align: center; }
+  .host-info { display: flex; justify-content: center; gap: 16px; margin-bottom: 28px; }
+  .host-label { color: #FFD93D; font-weight: 700; font-size: 14px; }
+  .points-label { color: #6BCB77; font-weight: 700; font-size: 14px; }
+
+  .word-blanks { text-align: center; font-size: 36px; letter-spacing: 8px; color: #fff; font-weight: 300; margin-bottom: 6px; }
+  .word-hint { text-align: center; color: #555; font-size: 12px; margin-bottom: 28px; }
+
+  .guesser-box {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: #111; border-radius: 14px; padding: 16px; margin-bottom: 12px;
+  }
+  .guesser-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .guesser-name { color: #fff; font-weight: 900; font-size: 20px; }
+  .host-instruct { text-align: center; color: #555; font-size: 13px; margin-bottom: 20px; }
+
+  .btn-row { display: flex; gap: 12px; }
+  .wrong-btn {
+    flex: 1; padding: 16px; background: #1f0000; border: 2px solid #FF6B6B;
+    border-radius: 14px; color: #FF6B6B; font-size: 16px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .correct-btn {
+    flex: 1; padding: 16px; background: #FFD93D; border: none;
+    border-radius: 14px; color: #111; font-size: 16px; font-weight: 900;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* Result screen */
+  .confetti { font-size: 56px; margin-bottom: 8px; text-align: center; }
+  .winner-text { color: #fff; font-size: 28px; font-weight: 900; margin-bottom: 12px; text-align: center; }
+  .reveal-word { color: #FFD93D; font-size: 22px; font-weight: 700; margin-bottom: 8px; text-align: center; }
+  .points-awarded { color: #6BCB77; font-size: 18px; font-weight: 700; margin-bottom: 28px; text-align: center; }
+
+  .scoreboard-full { text-align: left; margin-bottom: 28px; }
+  .sb-title { color: #555; font-size: 12px; letter-spacing: 3px; margin-bottom: 12px; }
+  .sb-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #222; }
+  .sb-rank { color: #555; font-size: 13px; width: 20px; }
+  .sb-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .sb-name { color: #fff; font-weight: 700; flex: 1; }
+  .sb-pts { color: #FFD93D; font-weight: 900; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="screen-setup" class="screen active">
+  <div class="card">
+    <div class="logo">🎯</div>
+    <h1 class="title">شكون نا</h1>
+    <p class="subtitle">Add your players to begin</p>
+
+    <div class="input-row">
+      <input type="text" id="player-input" placeholder="Player name..." maxlength="20" />
+      <button class="add-btn" onclick="addPlayer()">+</button>
+    </div>
+    <div class="error-msg" id="setup-error"></div>
+    <div class="player-list" id="player-list"></div>
+    <button class="start-btn" id="start-btn" onclick="startGame()" disabled>START GAME →</button>
+    <p class="hint-text" id="hint-text"></p>
+  </div>
+</div>
+
+<!-- HOST WORD SCREEN -->
+<div id="screen-host" class="screen">
+  <div class="card">
+    <div class="host-badge">👑 HOST</div>
+    <h2 class="host-name" id="host-name-display"></h2>
+    <p class="host-sub" id="host-sub-text"></p>
+
+    <div class="section">
+      <label>Points for this round:</label>
+      <div class="points-row" id="points-row"></div>
+    </div>
+
+    <div class="section">
+      <label>Secret Word:</label>
+      <div class="word-row">
+        <input type="password" class="word-input" id="secret-word" placeholder="Enter the word..." />
+        <button class="eye-btn" id="eye-btn" onclick="toggleShow()">👁️</button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="ready-btn" onclick="submitWord()">READY — START GUESSING</button>
+  </div>
+</div>
+
+<!-- GUESSING SCREEN -->
+<div id="screen-guess" class="screen">
+  <div class="card" style="padding:32px 28px;">
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="round-badge" id="round-badge"></div>
+    <div class="host-info">
+      <span class="host-label" id="guess-host-label"></span>
+      <span class="points-label" id="guess-points-label"></span>
+    </div>
+    <div class="word-blanks" id="word-blanks"></div>
+    <p class="word-hint" id="word-hint"></p>
+    <div class="guesser-box">
+      <div class="guesser-dot" id="guesser-dot"></div>
+      <span class="guesser-name" id="guesser-name"></span>
+    </div>
+    <p class="host-instruct"><em>Host: is the guess correct?</em></p>
+    <div class="btn-row">
+      <button class="wrong-btn" onclick="handleWrong()">✗ Wrong</button>
+      <button class="correct-btn" onclick="handleCorrect()">✓ Correct!</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="screen-result" class="screen">
+  <div class="card" style="text-align:center;">
+    <div class="confetti">🎉</div>
+    <h2 class="winner-text" id="winner-text"></h2>
+    <div class="reveal-word" id="reveal-word"></div>
+    <div class="points-awarded" id="points-awarded"></div>
+    <div class="scoreboard-full">
+      <div class="sb-title">SCORES</div>
+      <div id="result-scores"></div>
+    </div>
+    <button class="start-btn" onclick="nextRound()">NEXT ROUND →</button>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  "#FF6B6B","#FFD93D","#6BCB77","#4D96FF","#C77DFF",
+  "#FF9F1C","#2EC4B6","#E71D36","#FF6FD8","#3A86FF"
+];
+
+let players = [];
+let playerColors = {};
+let scores = {};
+let hostIndex = 0;
+let guesserOffset = 0;
+let currentPoints = 1;
+let currentWord = "";
+let roundNum = 1;
+let lastWinner = "";
+let showWord = false;
+
+// ── Setup ─────────────────────────────────────────────────────────────────────
+document.getElementById('player-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addPlayer();
+});
+
+function addPlayer() {
+  const input = document.getElementById('player-input');
+  const name = input.value.trim();
+  const err = document.getElementById('setup-error');
+  if (!name) return;
+  if (players.find(p => p.toLowerCase() === name.toLowerCase())) {
+    err.textContent = "Name already added!";
+    return;
+  }
+  players.push(name);
+  input.value = "";
+  err.textContent = "";
+  renderPlayerList();
+  updateStartBtn();
+}
+
+function removePlayer(i) {
+  players.splice(i, 1);
+  renderPlayerList();
+  updateStartBtn();
+}
+
+function renderPlayerList() {
+  const list = document.getElementById('player-list');
+  list.innerHTML = players.map((p, i) => `
+    <div class="player-chip" style="background:${COLORS[i % COLORS.length]}">
+      <span>${p}</span>
+      <button class="remove-btn" onclick="removePlayer(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('start-btn');
+  const hint = document.getElementById('hint-text');
+  btn.disabled = players.length < 2;
+  if (players.length === 1) hint.textContent = "Add at least 1 more player";
+  else if (players.length === 0) hint.textContent = "";
+  else hint.textContent = "";
+}
+
+function startGame() {
+  if (players.length < 2) return;
+  playerColors = {};
+  scores = {};
+  players.forEach((p, i) => {
+    playerColors[p] = COLORS[i % COLORS.length];
+    scores[p] = 0;
+  });
+  hostIndex = Math.floor(Math.random() * players.length);
+  guesserOffset = 0;
+  roundNum = 1;
+  showHostScreen();
+}
+
+// ── Host Screen ───────────────────────────────────────────────────────────────
+function showHostScreen() {
+  const host = players[hostIndex];
+  document.getElementById('host-name-display').textContent = host;
+  document.getElementById('host-sub-text').innerHTML = `Pass the phone to <strong>${host}</strong>`;
+  document.getElementById('secret-word').value = "";
+  document.getElementById('secret-word').type = "password";
+  document.getElementById('eye-btn').textContent = "👁️";
+  showWord = false;
+  currentPoints = 1;
+
+  // Points buttons
+  const pr = document.getElementById('points-row');
+  pr.innerHTML = [1,2,3,4,5].map(n => `
+    <button class="point-btn ${n===1?'active':''}" onclick="selectPoints(${n})" id="pt-${n}">${n}</button>
+  `).join('');
+
+  showScreen('host');
+}
+
+function selectPoints(n) {
+  currentPoints = n;
+  [1,2,3,4,5].forEach(i => {
+    const btn = document.getElementById('pt-'+i);
+    btn.className = 'point-btn' + (i === n ? ' active' : '');
+  });
+}
+
+function toggleShow() {
+  showWord = !showWord;
+  const inp = document.getElementById('secret-word');
+  const btn = document.getElementById('eye-btn');
+  inp.type = showWord ? 'text' : 'password';
+  btn.textContent = showWord ? '🙈' : '👁️';
+}
+
+function submitWord() {
+  const val = document.getElementById('secret-word').value.trim();
+  if (!val) return;
+  currentWord = val;
+  guesserOffset = 0;
+  showGuessingScreen();
+}
+
+// ── Guessing Screen ───────────────────────────────────────────────────────────
+function showGuessingScreen() {
+  const host = players[hostIndex];
+  const nonHost = players.filter((_, i) => i !== hostIndex);
+  const guesser = nonHost[guesserOffset % nonHost.length];
+
+  // Scoreboard
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = Object.entries(scores).map(([name, pts]) => `
+    <div class="score-chip" style="background:${playerColors[name]}">
+      <span class="score-name">${name}</span>
+      <span class="score-val">${pts}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('round-badge').textContent = `Round ${roundNum}`;
+  document.getElementById('guess-host-label').textContent = `👑 ${host}`;
+  document.getElementById('guess-points-label').textContent = `💎 ${currentPoints} pt${currentPoints !== 1 ? 's' : ''}`;
+
+  const blanks = Array(currentWord.length).fill('_').join('  ');
+  document.getElementById('word-blanks').textContent = blanks;
+  document.getElementById('word-hint').textContent = `${currentWord.length} letters`;
+
+  document.getElementById('guesser-dot').style.background = playerColors[guesser];
+  document.getElementById('guesser-name').textContent = `${guesser}'s turn`;
+
+  showScreen('guess');
+}
+
+function handleWrong() {
+  guesserOffset++;
+  showGuessingScreen();
+}
+
+function handleCorrect() {
+  const nonHost = players.filter((_, i) => i !== hostIndex);
+  const guesser = nonHost[guesserOffset % nonHost.length];
+  scores[guesser] += currentPoints;
+  lastWinner = guesser;
+  showResultScreen();
+}
+
+// ── Result Screen ─────────────────────────────────────────────────────────────
+function showResultScreen() {
+  document.getElementById('winner-text').textContent = `${lastWinner} got it!`;
+  document.getElementById('reveal-word').textContent = `"${currentWord}"`;
+  document.getElementById('points-awarded').textContent = `+${currentPoints} point${currentPoints !== 1 ? 's' : ''}`;
+
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  document.getElementById('result-scores').innerHTML = sorted.map(([name, pts], i) => `
+    <div class="sb-row">
+      <span class="sb-rank">${i+1}.</span>
+      <div class="sb-dot" style="background:${playerColors[name]}"></div>
+      <span class="sb-name">${name}</span>
+      <span class="sb-pts">${pts} pts</span>
+    </div>
+  `).join('');
+
+  showScreen('result');
+}
+
+function nextRound() {
+  hostIndex = (hostIndex + 1) % players.length;
+  guesserOffset = 0;
+  currentPoints = 1;
+  currentWord = "";
+  roundNum++;
+  showHostScreen();
+}
+
+// ── Utility ───────────────────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+</script>
+</body>
+</html>
